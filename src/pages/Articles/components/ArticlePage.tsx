@@ -81,7 +81,7 @@ export default function ArticlePage({ id }: { id: string }) {
   const navigate = useNavigate()
   const location = useLocation()
   const { isFromList, isEditing, outcome } = (location.state as ArticleLocationState | null) ?? {}
-  const leave = useLeaveArticle()
+  const leaveToList = useLeaveArticle()
   const { hasFailed: hasSaveFailed, retry: saveAgain } = useArticleSaving()
   const needsKeyboard = useNeedsKeyboard()
   const readAloud = useReadAloud()
@@ -109,8 +109,13 @@ export default function ArticlePage({ id }: { id: string }) {
   const show = (state: Pick<ArticleLocationState, 'isEditing' | 'outcome'>) =>
     navigate(getArticleUrl(id), { replace: true, state: { isFromList, ...state } })
 
-  const getMode = ({ library }: Article, { mode = config.mode }: IArticleProgress): SentenceMode =>
-    !ARTICLE_MODES.includes(mode) || (mode === 'translation' && !library) ? 'copy' : mode
+  const leave = article?.text?.library ? () => navigate('/library', { replace: true }) : leaveToList
+  const canTranslate = useMemo(
+    () => !!article?.library || (!!article?.text?.library && article.lines.length > 0 && article.lines.every(({ zh }) => zh?.trim())),
+    [article],
+  )
+  const getMode = ({ mode = config.mode }: IArticleProgress): SentenceMode =>
+    !ARTICLE_MODES.includes(mode) || (mode === 'translation' && !canTranslate) ? 'copy' : mode
 
   const endRound = (article: Article, { progress, results }: Round, mode: SentenceMode) => {
     const end = finishRound(article, progress, results, mode)
@@ -268,7 +273,7 @@ export default function ArticlePage({ id }: { id: string }) {
   }
 
   const saveEdit = (lines: CleanLine[]) => {
-    if (!article?.text || !round) return
+    if (!article?.text || article.text.library || !round) return
     const edited = editArticle({ ...article, text: article.text }, lines)
     const ids = new Set(edited.lines.map(({ id }) => id))
     const results: Results = new Map(Array.from(round.results).filter(([line]) => ids.has(line)))
@@ -292,7 +297,7 @@ export default function ArticlePage({ id }: { id: string }) {
     setRound({ ...round, progress })
   }
 
-  const mode = article && round && (exercise?.mode ?? getMode(article, round.progress))
+  const mode = article && round && (exercise?.mode ?? getMode(round.progress))
   const isLoading = status !== 'failed' && (status === 'loading' || !article || !round || !mode)
   const missedWords = round?.progress.missed
   const getBlanks = (at: number) => {
@@ -362,6 +367,7 @@ export default function ArticlePage({ id }: { id: string }) {
     }
   }
 
+  if (isEditing && article?.text?.library) return <Navigate to="/library" replace />
   if (status === 'missing' || (isEditing && article?.library)) return <Navigate to="/articles" replace />
 
   return (
@@ -376,7 +382,7 @@ export default function ArticlePage({ id }: { id: string }) {
         <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:gap-1.5">
           {article && mode && isTyping && !exercise && (
             <HintSwitcher
-              hints={article.library ? ARTICLE_MODES : ARTICLE_MODES.filter((mode) => mode !== 'translation')}
+              hints={canTranslate ? ARTICLE_MODES : ARTICLE_MODES.filter((mode) => mode !== 'translation')}
               value={mode}
               onChange={setMode}
             />
@@ -393,7 +399,7 @@ export default function ArticlePage({ id }: { id: string }) {
           <SentenceSetting label={t('article.settings.title')}>
             <SettingSwitch
               label={t('article.settings.translation')}
-              description={t(article?.text ? 'article.settings.noTranslation' : 'article.settings.translationDetail')}
+              description={t(article?.text && !canTranslate ? 'article.settings.noTranslation' : 'article.settings.translationDetail')}
               checked={config.isTranslationShown}
               onChange={(isTranslationShown) => setConfig((old) => ({ ...old, isTranslationShown }))}
             />
@@ -406,9 +412,9 @@ export default function ArticlePage({ id }: { id: string }) {
         <VoiceNotice
           isDictation={mode === 'dictation'}
           isAsked={hasAskedForVoice}
-          way={article?.library ? 'translation' : 'copy'}
+          way={canTranslate ? 'translation' : 'copy'}
           onClose={() => setHasAskedForVoice(false)}
-          onLeaveDictation={() => setMode(article?.library ? 'translation' : 'copy')}
+          onLeaveDictation={() => setMode(canTranslate ? 'translation' : 'copy')}
         />
       )}
       <div className="relative flex min-h-0 w-full flex-1 flex-col items-center">

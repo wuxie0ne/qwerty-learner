@@ -8,6 +8,11 @@
 # testing
 /coverage
 
+# Personal study materials and local deployment settings
+/public/local-lessons/
+/compose.local.yaml
+/sonnet-library*.json
+
 # production
 /build
 /build-mirror

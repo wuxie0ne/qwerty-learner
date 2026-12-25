@@ -57,7 +57,7 @@ export default function ArticleList() {
   // Another tab can change them too.
   const data = useLiveQuery(async () => {
     const [texts, progress] = await Promise.all([readArticleTexts(), readAllProgress()])
-    return { texts, progress: new Map(progress.map((item) => [item.id, item])) }
+    return { texts: texts.filter((text) => !text.library), progress: new Map(progress.map((item) => [item.id, item])) }
   }, [version])
 
   // The page was closed after the last letter, but before the results.

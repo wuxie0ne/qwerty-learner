@@ -7,6 +7,7 @@ import './index.css'
 import {
   AboutPage,
   AnalysisPage,
+  ArticleLibraryPage,
   ArticlesPage,
   EnglishAboutPage,
   ErrorBookPage,
@@ -82,6 +83,7 @@ function Root() {
                     />
                   ))}
                   <Route element={<PageShellRoute />}>
+                    <Route path="/library" element={<ArticleLibraryPage />} />
                     <Route path="/gallery" element={<GalleryPage />} />
                     <Route path="/analysis" element={<AnalysisPage />} />
                     <Route path="/error-book" element={<ErrorBookPage />} />

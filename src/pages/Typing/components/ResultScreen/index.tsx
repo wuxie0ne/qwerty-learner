@@ -26,7 +26,7 @@ import {
   reviewModeInfoAtom,
   wordDictationConfigAtom,
 } from '@/store'
-import { DAILY_REVIEW_ID, ERROR_BOOK_ID, WORD_BOOK_ID } from '@/store/wordBookAtom'
+import { ARTICLE_WORDS_ID, DAILY_REVIEW_ID, ERROR_BOOK_ID, WORD_BOOK_ID } from '@/store/wordBookAtom'
 import type { InfoPanelType } from '@/typings'
 import { formatDuration, getChapterName, recordOpenInfoPanelAction } from '@/utils'
 import { isDialogOpen } from '@/utils/hotkeys'
@@ -63,6 +63,7 @@ const panels = [
 
 /** The page and the button text to go back to a list after its last chapter. */
 const LIST_PAGES: Record<string, { path: string; back: string } | undefined> = {
+  [ARTICLE_WORDS_ID]: { path: '/library', back: 'sidebar.articleLibrary' },
   [WORD_BOOK_ID]: { path: '/word-book', back: 'wordBook.back' },
   [ERROR_BOOK_ID]: { path: '/error-book', back: 'errorBook.back' },
 }

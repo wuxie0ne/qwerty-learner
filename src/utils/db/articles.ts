@@ -13,6 +13,7 @@ export type ArticleLine = {
    */
   id: number
   text: string
+  zh?: string
   paragraph: number
 }
 
@@ -20,6 +21,7 @@ export type ArticleLine = {
 export interface IArticleText {
   id: string
   name: string
+  library?: { documentId: string; fragmentId: string; kind: 'original' | 'essay'; promptSnapshot?: string }
   wordCount: number
   // 单位为 ms
   createdAt: number
@@ -76,8 +78,19 @@ export interface IArticleRecord {
   mistakes: SentenceMistake[]
 }
 
-/** A database of its own, for the same reason as the word book: older versions could not open a newer RecordDB. */
+export type LessonDocument = {
+  id: string
+  title: string
+  sourceUrl: string
+  originalText: string
+  fragments: { id: string; title: string; start: number; end: number; articleId: string; essays: string[] }[]
+}
+
+export const lessonPrefix = 'lesson-'
+
+/** Older clients can still open RecordDB after this database is upgraded. */
 class ArticleDB extends Dexie {
+  documents!: Table<LessonDocument, string>
   texts!: Table<IArticleText, string>
   bodies!: Table<IArticleBody, string>
   progress!: Table<IArticleProgress, string>
@@ -91,6 +104,7 @@ class ArticleDB extends Dexie {
       progress: 'id',
       records: 'id,timeStamp,[article+round]',
     })
+    this.version(2).stores({ documents: 'id' })
   }
 }
 
@@ -110,7 +124,12 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 
 const isTextRow = (value: unknown) =>
   isObject(value) && isText(value.id) && isText(value.name) && isCount(value.wordCount) && isCount(value.createdAt)
-const isLine = (value: unknown) => isObject(value) && isCount(value.id) && isText(value.text) && isCount(value.paragraph)
+const isLine = (value: unknown) =>
+  isObject(value) &&
+  isCount(value.id) &&
+  isText(value.text) &&
+  (value.zh === undefined || typeof value.zh === 'string') &&
+  isCount(value.paragraph)
 const isLineList = (value: unknown) =>
   Array.isArray(value) && value.length > 0 && value.every(isLine) && new Set(value.map(({ id }) => id)).size === value.length
 const isScore = (value: unknown) => isObject(value) && isCount(value.wpm) && isCount(value.accuracy)
@@ -172,6 +191,14 @@ const listeners = new Set<() => void>()
 const notify = () => {
   version++
   listeners.forEach((listener) => listener())
+}
+
+export async function updateLibrary<T>(write: () => Promise<T>): Promise<T> {
+  await saveUnsavedArticles()
+  if (unsaved.length) throw new Error('仍有练习记录未保存，请稍后重试')
+  const result = await articleDB.transaction('rw', articleDB.tables, write)
+  notify()
+  return result
 }
 
 /** For `useSyncExternalStore`: every change here, also one that the database does not have yet. */
@@ -357,16 +384,17 @@ export async function readArticleBackup(): Promise<ArticleBackup> {
   const linesById = new Map(bodies.map(({ id, lines }) => [id, lines]))
   return {
     texts: texts.flatMap((text) => {
+      if (text.library || text.id.startsWith(lessonPrefix)) return []
       const lines = linesById.get(text.id)
       return lines ? { ...text, lines } : []
     }),
-    progress,
-    records,
+    progress: progress.filter(({ id }) => !id.startsWith(lessonPrefix)),
+    records: records.filter(({ article }) => !article.startsWith(lessonPrefix)),
   }
 }
 
 /** The articles in a backup. An older backup has none. Throws when one of them is broken. */
-export function parseArticles(value: unknown): ArticleBackup {
+export function parseArticles(value: unknown, library = false): ArticleBackup {
   if (value === undefined) return { texts: [], progress: [], records: [] }
   const isListOf = (list: unknown, isRow: (row: unknown) => boolean) => Array.isArray(list) && list.every(isRow)
   if (
@@ -377,7 +405,14 @@ export function parseArticles(value: unknown): ArticleBackup {
   ) {
     throw new Error('The backup has a broken article')
   }
-  return value as ArticleBackup
+  const backup = value as ArticleBackup
+  if (
+    backup.texts.some(({ id, library: link }) => id.startsWith(lessonPrefix) !== library || (link !== undefined) !== library) ||
+    backup.progress.some(({ id }) => id.startsWith(lessonPrefix) !== library) ||
+    backup.records.some(({ article }) => article.startsWith(lessonPrefix) !== library)
+  )
+    throw new Error('教材与普通文章需分别还原')
+  return backup
 }
 
 async function findMissing<T extends { id: string }>(table: Table<unknown, string>, rows: T[]): Promise<T[]> {

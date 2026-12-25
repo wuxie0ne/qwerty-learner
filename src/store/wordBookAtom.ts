@@ -10,11 +10,13 @@ export const ERROR_BOOK_ID = 'error-book'
 /** The value of `currentDictIdAtom` during the review of the words that are due today. */
 export const DAILY_REVIEW_ID = 'daily-review'
 
-export type PracticeListId = typeof WORD_BOOK_ID | typeof ERROR_BOOK_ID | typeof DAILY_REVIEW_ID
+export const ARTICLE_WORDS_ID = 'article-words'
+
+export type PracticeListId = typeof ARTICLE_WORDS_ID | typeof WORD_BOOK_ID | typeof ERROR_BOOK_ID | typeof DAILY_REVIEW_ID
 
 /** Whether the practiced words are a list of the user instead of a dictionary. */
 export function isPracticeListId(dictId: string): dictId is PracticeListId {
-  return dictId === WORD_BOOK_ID || dictId === ERROR_BOOK_ID || dictId === DAILY_REVIEW_ID
+  return dictId === ARTICLE_WORDS_ID || dictId === WORD_BOOK_ID || dictId === ERROR_BOOK_ID || dictId === DAILY_REVIEW_ID
 }
 
 export type PracticeWord = Word & {
@@ -42,6 +44,7 @@ const storage = createSameValueStorage<WordBookPractice>()
 export const wordBookPracticeAtom = atomWithStorage(STORAGE_KEY, storage.getItem(STORAGE_KEY, EMPTY_PRACTICE), storage)
 
 const LIST_INFO = {
+  [ARTICLE_WORDS_ID]: { name: '文章词库', description: '从文章中选择的单词', category: '文章词库' },
   [WORD_BOOK_ID]: { name: '生词本', description: '收藏的单词', category: '生词本' },
   [ERROR_BOOK_ID]: { name: '错题本', description: '输错过的单词', category: '错题本' },
   [DAILY_REVIEW_ID]: { name: '今日复习', description: '今天到期的单词', category: '今日复习' },

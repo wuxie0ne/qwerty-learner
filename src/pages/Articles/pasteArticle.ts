@@ -10,8 +10,8 @@ const toText = (lines: { text: string }[]) => lines.map(({ text }) => text).join
 /** The same text, pasted before. */
 async function findSame(lines: CleanLine[], wordCount: number): Promise<string | undefined> {
   const text = toText(lines)
-  for (const { id, wordCount: otherCount } of await readArticleTexts()) {
-    if (otherCount !== wordCount) continue
+  for (const { id, library, wordCount: otherCount } of await readArticleTexts()) {
+    if (library || otherCount !== wordCount) continue
     const other = await readPastedArticle(id)
     if (other && toText(other.lines) === text) return id
   }

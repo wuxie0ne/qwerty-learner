@@ -16,8 +16,9 @@ export function ArticleNameButton({ article, onLeave }: { article: Article; onLe
   const { t, i18n } = useTranslation()
   const { library, text } = article
   const name = library ? (i18n.language === 'en' ? library.title : library.titleZh) : text?.name
+  const back = text?.library ? (i18n.language === 'en' ? 'Back to library' : '返回个人库') : t('article.others')
   return (
-    <Tooltip content={t('hotkeys.tooltip', { text: t('article.others'), key: 'Esc' })} placement="bottom" className="min-w-0">
+    <Tooltip content={t('hotkeys.tooltip', { text: back, key: 'Esc' })} placement="bottom" className="min-w-0">
       <button
         type="button"
         className={`${CHIP} min-w-0`}
@@ -26,6 +27,7 @@ export function ArticleNameButton({ article, onLeave }: { article: Article; onLe
           onLeave()
         }}
       >
+        {text?.library && <span className="shrink-0">{back}</span>}
         <span className="max-w-[9rem] truncate lg:max-w-[16rem]">{name}</span>
         <IconChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-gray-400 md:block" />
       </button>

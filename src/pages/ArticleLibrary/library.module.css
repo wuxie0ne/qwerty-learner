@@ -1,0 +1,88 @@
+.page {
+  @apply mx-auto h-full min-h-0 w-full max-w-6xl overflow-y-auto px-4 pb-12 pt-4 text-sm text-gray-700 lg:px-6;
+  overflow-wrap: anywhere;
+}
+.page.reader {
+  @apply flex max-w-[88rem] flex-col overflow-hidden pb-4;
+}
+.reader button[aria-expanded] {
+  flex-shrink: 1;
+}
+.reader button[aria-current] {
+  scroll-margin-top: 9rem;
+}
+.menu {
+  @apply z-50 min-w-[8rem] rounded-xl border bg-white p-1 text-sm text-gray-700 shadow-lg;
+}
+.menu [role='menuitem'] {
+  @apply cursor-pointer rounded-lg px-4 py-2 outline-none;
+}
+.menu [data-disabled] {
+  @apply cursor-default opacity-40;
+}
+.menu [data-highlighted] {
+  @apply bg-indigo-50;
+}
+:global(.dark) .menu {
+  @apply border-gray-700 bg-gray-800 text-gray-200;
+}
+:global(.dark) .menu [data-highlighted] {
+  @apply bg-gray-700;
+}
+.page h1 {
+  @apply text-xl font-semibold;
+}
+.page h2 {
+  @apply text-base font-semibold;
+}
+.page p {
+  @apply leading-relaxed text-gray-600;
+}
+.page [role='alert'] {
+  @apply text-red-500;
+}
+.page button {
+  @apply shrink-0 rounded-lg px-3 py-2 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40;
+}
+.page button:global(.primary) {
+  @apply bg-indigo-500 text-white hover:bg-indigo-600;
+}
+.page button[aria-current='true'] {
+  @apply bg-indigo-50 text-indigo-700;
+}
+.page input,
+.page textarea {
+  @apply w-full rounded-lg border border-gray-200 bg-transparent px-3 py-2 focus:border-indigo-400;
+}
+.page :global(.card) {
+  @apply rounded-xl border border-gray-200 p-4;
+}
+.page summary {
+  @apply cursor-pointer font-medium;
+}
+
+/* The theme class lives on <html>, outside the CSS module. */
+:global(.dark) .page {
+  @apply text-gray-200;
+}
+:global(.dark) .page p {
+  @apply text-gray-300;
+}
+:global(.dark) .page button:not(:global(.primary)):hover {
+  @apply bg-gray-800;
+}
+:global(.dark) .page button[aria-current='true'] {
+  @apply bg-indigo-950 text-indigo-200;
+}
+:global(.dark) .page input,
+:global(.dark) .page textarea,
+:global(.dark) .page :global(.card) {
+  @apply border-gray-700;
+}
+:global(.dark) .page :global(.card) {
+  @apply bg-gray-800;
+}
+:global(.dark) .page input:focus,
+:global(.dark) .page textarea:focus {
+  @apply border-indigo-400;
+}

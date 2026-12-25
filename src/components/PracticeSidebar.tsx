@@ -1,12 +1,13 @@
 import SidebarMark from './SidebarMark'
 import { useNextPageState, usePracticePath } from '@/hooks/useBackToPractice'
 import { useLeaveArticle } from '@/hooks/useLeaveArticle'
-import { AnalysisPage, ArticlesPage, ErrorBookPage, SentencePage, WordBookPage } from '@/pages'
+import { AnalysisPage, ArticleLibraryPage, ArticlesPage, ErrorBookPage, SentencePage, WordBookPage } from '@/pages'
 import { recordAnalysisAction, recordErrorBookAction } from '@/utils'
 import type { ComponentType, MouseEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import IconSentences from '~icons/tabler/align-left'
+import IconLibrary from '~icons/tabler/books'
 import IconBookmarks from '~icons/tabler/bookmarks'
 import IconChartBar from '~icons/tabler/chart-bar'
 import IconArticles from '~icons/tabler/file-text'
@@ -27,6 +28,14 @@ const PRACTICES = [
 ] as const
 
 const PAGES = [
+  {
+    path: '/library',
+    Icon: IconLibrary,
+    text: 'sidebar.articleLibrary',
+    label: 'sidebar.articleLibrary',
+    preload: ArticleLibraryPage.preload,
+    record: undefined,
+  },
   {
     path: '/error-book',
     Icon: IconNotebook,

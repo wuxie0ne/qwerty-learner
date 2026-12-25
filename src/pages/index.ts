@@ -1,6 +1,7 @@
 import { lazyPage } from './lazyPage'
 
 export const AnalysisPage = lazyPage(() => import('./Analysis'))
+export const ArticleLibraryPage = lazyPage(() => import('./ArticleLibrary'))
 export const ArticlesPage = lazyPage(() => import('./Articles'))
 export const ErrorBookPage = lazyPage(() => import('./ErrorBook'))
 export const GalleryPage = lazyPage(() => import('./Gallery-N'))

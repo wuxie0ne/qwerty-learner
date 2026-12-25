@@ -48,6 +48,7 @@ export default function ArticleResults(props: ArticleResultsProps) {
   const { t, i18n } = useTranslation()
   const { kind, mode, before } = outcome
   const { library, text } = article
+  const back = text?.library ? (i18n.language === 'en' ? 'Back to library' : '返回个人库') : t('article.back')
   const record = useMemo(() => toRecord(results), [results])
   const { count, cleanCount, wpm, accuracy } = getTotals({ results: record })
   const troubleWords = useMemo(() => getTroubleWords({ results: record }).slice(0, MAX_TROUBLE_WORDS), [record])
@@ -81,7 +82,7 @@ export default function ArticleResults(props: ArticleResultsProps) {
         : [t('article.restart'), () => onRestart()]
       : next
       ? [t('article.result.next', { name: getName(next) }), () => onOpen(next.id)]
-      : [t('article.back'), onLeave]
+      : [back, onLeave]
   // Until the next article is known, Enter has nowhere to go.
   const isReady = kind === 'open' || next !== undefined
 
@@ -167,7 +168,7 @@ export default function ArticleResults(props: ArticleResultsProps) {
           )}
           {(kind === 'open' || next) && (
             <button type="button" className={`${OUTLINE_BUTTON} ${LARGE}`} onClick={onLeave}>
-              {t('article.back')}
+              {back}
             </button>
           )}
         </div>
